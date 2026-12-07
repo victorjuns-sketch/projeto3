@@ -1,9 +1,11 @@
 #include "trabalho3.h"
-#include<stdlib.h>
+#include <stdlib.h>
+#include <stdio.h>
 #include <math.h>
 #define RGB 3
 #define BRANCO 255
 #define PRETO 0
+
 
 /*      Fatores para filtrar a imagem          */
 #define FATOR 1
@@ -25,12 +27,12 @@ void limpaImagem(Imagem3C* img,int altura,int largura)
 {
     int i, j, k, l, c,preto,canal;
 
-    for(i=0;i<altura;i++)
+    for(i=0; i<altura; i++)
     {
-        for(j=0;j<largura;j++)
+        for(j=0; j<largura; j++)
         {
             canal=0;
-            for(c=0;c<RGB;c++) // calcula se é branco
+            for(c=0; c<RGB; c++) // calcula se é branco
             {
                 if(img->dados[c][i][j]==BRANCO)
                     canal++;
@@ -41,12 +43,12 @@ void limpaImagem(Imagem3C* img,int altura,int largura)
                 if( i-1>=0 && j-1>=0 && i+1<altura && j+1<largura ) //and não ultrapassar o vetor
                 {
                     preto=0;                 //reinicia contador a cada pixel
-                    for(k=i-1;k<i+2;k++)     // posiciona a origem e verifica os vizinhos
+                    for(k=i-1; k<i+2; k++)   // posiciona a origem e verifica os vizinhos
                     {
-                        for(l=j-1;l<j+2;l++)
+                        for(l=j-1; l<j+2; l++)
                         {
                             canal=0;
-                            for(c=0;c<RGB;c++) // calcula se a vizinhança é preto
+                            for(c=0; c<RGB; c++) // calcula se a vizinhança é preto
                             {
                                 if(img->dados[c][k][l]==PRETO)
                                     canal++;
@@ -58,7 +60,7 @@ void limpaImagem(Imagem3C* img,int altura,int largura)
                     }
                     if(preto>=PIXELS)  //pinta imagem
                     {
-                        for(c=0;c<RGB;c++)
+                        for(c=0; c<RGB; c++)
                             img->dados[c][i][j]=PRETO;
                     }
 
@@ -68,7 +70,8 @@ void limpaImagem(Imagem3C* img,int altura,int largura)
     }
 }
 
-void filtroImagem(Imagem3C* img, Imagem3C* bg){
+void filtroImagem(Imagem3C* img, Imagem3C* bg)
+{
 
     int i,j,k,l,tam,n,altura,largura;
     double v_rgb[RGB],*dif_img;
@@ -80,13 +83,13 @@ void filtroImagem(Imagem3C* img, Imagem3C* bg){
     dif_img=malloc(img->altura*img->largura*sizeof(double));  // vetor pra armazenar o tamanho da imagem
 
     n=0;
-    for(i=0;i<altura;i++)
+    for(i=0; i<altura; i++)
     {
-        for(j=0;j<largura;j++)
+        for(j=0; j<largura; j++)
         {
             dif_total=0; // reseta pro proximo pixel
 
-            for(k=0;k<RGB;k++)
+            for(k=0; k<RGB; k++)
             {
                 v_rgb[k] = abs(img->dados[k][i][j]-bg->dados[k][i][j]);     // calcula variação diferença pra cada canal
                 dif_total+=v_rgb[k]*v_rgb[k];                                   //acumula a soma dos quadrados
@@ -109,7 +112,7 @@ void filtroImagem(Imagem3C* img, Imagem3C* bg){
     else
         mediana=(dif_img[tam/2]+dif_img[(tam/2)-1])/2;   // calcula mediana
 
-    for(i=0;i<tam;i++)
+    for(i=0; i<tam; i++)
         dif_img[i]=fabs(dif_img[i]-mediana);             // calcula o valor absoluto da diferença entre a mediana
 
     qsort(dif_img,tam,sizeof(double),comparaDouble);                             // ordena novamente pra calculo desvio absoluto mediano
@@ -125,124 +128,159 @@ void filtroImagem(Imagem3C* img, Imagem3C* bg){
     free(dif_img);
 
 
-   for(i=0;i<altura;i++)
+    for(i=0; i<altura; i++)
     {
-        for(j=0;j<largura;j++)
+        for(j=0; j<largura; j++)
         {
             dif_total=0; // reseta pro proximo pixel
 
-            for(k=0;k<RGB;k++)
+            for(k=0; k<RGB; k++)
             {
                 v_rgb[k] = abs(img->dados[k][i][j]-bg->dados[k][i][j]); // calcula variação diferença pra cada canal
                 dif_total+=v_rgb[k]*v_rgb[k]; //acumula a soma dos quadrados
             }
 
-             dif_total=sqrt(dif_total); // calcula o modulo do vetor diferença
+            dif_total=sqrt(dif_total); // calcula o modulo do vetor diferença
 
 
-            if(dif_total>lim){          //se a diferença for grande o pixel muda para preto ou para branco
-                for(l=0;l<3;l++)
+            if(dif_total>lim)           //se a diferença for grande o pixel muda para preto ou para branco
+            {
+                for(l=0; l<3; l++)
                     img->dados[l][i][j] = BRANCO;
             }
-            else{
-                for(l=0;l<3;l++)
+            else
+            {
+                for(l=0; l<3; l++)
                     img->dados[l][i][j] = PRETO;
             }
         }
     }
 
-    for(i=0;i<LIMPEZA;i++)
+    for(i=0; i<LIMPEZA; i++)
         limpaImagem(img,altura,largura);
 
-    salvaImagem3C(img,"teste_mediana.bmp");
+
+}
+
+int separa_veiculo (int largura)
+{
+    int tipo_veiculo; /*0 = moto, 1 = veiculo medio, 2 = veigulo grande, 3 = veiculo gigante e 999 = não é veiculo*/
+
+    if (largura < 20 || largura > 500){
+        tipo_veiculo = 999;
+        printf ("oi\n");
+    }
+
+    if (largura > 20 && largura < 60)
+        tipo_veiculo = 0;
+    if (largura > 60 && largura < 110)
+        tipo_veiculo = 1;
+    if (largura > 110 && largura < 260)
+        tipo_veiculo = 2;
+    if (largura > 260 && largura < 500)
+        tipo_veiculo = 3;
+
+
+    return (tipo_veiculo);
 }
 
 int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULOS])
 {
-    int i,j,k = 0,l,m,menorJ,maiorJ,tamanho;
-    int largura_obj = 0, obj_continuo = 0;
+    int i,j,l,m,menorJ,maiorJ,tamanho;
+    int preenchido = 0, tipo_veiculo;
+
 
     filtroImagem(img, bg);
-    
-    for (i = 0 ; i < 4 ; i++)
-	    contagem[i] = 0;
 
+    for (i = 0 ; i < 4 ; i++){
+        contagem[i] = 0;
+    }
     //encontra o primeiro pixel branco
 
-    for(i = 0; i < img->altura ; i++)
+    for(i = 1; i < img->altura -1; i++)
     {
-        for(j = 0; j < img->largura ; j++)
-	{
-	    if (img->dados[0][i][j] == BRANCO)
-	    {
+        for(j = 1; j < img->largura -1; j++)
+        {
+            if (img->dados[0][i][j] == BRANCO)
+            {
+                maiorJ = j + 1;
+                menorJ = j - 1;
+                l = i;
+                m = j;
+                tamanho = 0;
 
-		maiorJ = j;
-		menorJ = j;
+                while(!preenchido)
+                {
 
-		for (l = 0 ; l < img->altura ; l++) // alg do rato
-		{
-		    for (m = 0 ; m < img->largura ; m++)
-		    {
-			if ( img -> dados[0][l][m + 1] == BRANCO){
-			    img -> dados[0][l][m + 1] = PRETO;
+                    if ( img -> dados[0][l][m + 1] == BRANCO)
+                    {
+                        img -> dados[0][l][m + 1] = PRETO;
 
-			    if (m > maiorJ)
-				maiorJ = m;
-			    if (m < menorJ)
-				menorJ = m;
-			}
+                        if (m > maiorJ)
+                            maiorJ = m;
+                        if (m < menorJ)
+                            menorJ = m;
 
-			if ( img -> dados[0][l][m - 1] == BRANCO){
-			    img -> dados[0][l][m - 1] = PRETO;
-			    if (m > maiorJ)
-				maiorJ = m;
-			    if (m < menorJ)
-				menorJ = m;
-			}
+                        preenchido++;
+                    }
 
-			if ( img -> dados[0][l + 1][m] == BRANCO){
-			    img -> dados[0][l + 1][m] = PRETO;
-			    if (m > maiorJ)
-				maiorJ = m;
-			    if (m < menorJ)
-				menorJ = m;
-			}
+                    if ( img -> dados[0][l][m - 1] == BRANCO)
+                    {
+                        img -> dados[0][l][m - 1] = PRETO;
+                        if (m > maiorJ)
+                            maiorJ = m;
+                        if (m < menorJ)
+                            menorJ = m;
 
-			if ( img -> dados[0][l - 1][m] == BRANCO){
-			    img -> dados[0][l - 1][m] = PRETO;
-			    if (m > maiorJ)
-				maiorJ = m;
-			    if (m < menorJ)
-				menorJ = m;
-			}
-		    }
-		}
+                        preenchido++;
+                    }
 
-		tamanho = maiorJ - menorJ; //descobre a largura do carro
+                    if ( img -> dados[0][l + 1][m] == BRANCO)
+                    {
+                        img -> dados[0][l + 1][m] = PRETO;
+                        if (m > maiorJ)
+                            maiorJ = m;
+                        if (m < menorJ)
+                            menorJ = m;
 
-		contagem[separa_veiculo (tamanho)]++; //aumenta no contador 
-	    }
+                        preenchido++;
+                    }
+
+                    if ( img -> dados[0][l - 1][m] == BRANCO)
+                    {
+                        img -> dados[0][l - 1][m] = PRETO;
+                        if (m > maiorJ)
+                            maiorJ = m;
+                        if (m < menorJ)
+                            menorJ = m;
+
+                        preenchido++;
+                    }
+
+                    if(preenchido == 0){
+                        preenchido = 1;
+                    }
+                    else{
+                        preenchido = 0;
+                    }
+
+                    m++;
+                    if(m%j == 0)
+                        l++;
+
+
+                }
+
+                tamanho = maiorJ - menorJ; //descobre a largura do carro
+                img->dados[0][i][j] = PRETO;
+                tipo_veiculo = separa_veiculo (tamanho);
+                if(tipo_veiculo != 999)
+                    contagem[tipo_veiculo]++; //aumenta no contador
+                printf("%d\n" , tamanho);
+
+            }
         }
     }
-    return 0;
+    salvaImagem3C(img,"teste_mediana.bmp");
+    return *contagem;
 }
-
-int separa_veiculo (largura)
-{
-	int tipo_veiculo /*0 = moto, 1 = veiculo medio, 2 = veigulo grande, 3 = veiculo gigante e 999 = não é veiculo*/
-	
-	if (largura < 20 || largura > 500)
-		tipo_veiculo = 999;
-	if (largura > 20 && largura < 60)
-		tipo_veiculo = 0;
-	if (largura > 60 && largura < 110)
-		tipo_veiculo = 1;
-	if (largura > 110 && largura < 260)
-		tipo_veiculo = 2;
-	if (largura > 260 && largura < 500)
-		tipo_veiculo = 3;
-	
-	return (tipo_veiculo);
-}
-
-
