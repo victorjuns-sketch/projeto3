@@ -2,51 +2,87 @@
 #include<stdlib.h>
 #include <math.h>
 #define RGB 3
-#define FATOR 1.5
 #define BRANCO 255
 #define PRETO 0
 
+/*      Fatores para filtrar a imagem          */
+#define FATOR 1
+#define PIXELS 5
+#define LIMPEZA 5
 
-void ordenaVetor (double* vetor,int tam)
+
+
+int comparaDouble(const void *a, const void *b) // comparação para o qsort() do stdlib
 {
-    int i,j,posicao;
-    double valor,menor;
+    if(*(double*)a==*(double*)b)
+        return 0;
+    else if(*(double*)a<*(double*)b)
+        return -1;
+    else
+        return 1;
+}
+void limpaImagem(Imagem3C* img,int altura,int largura)
+{
+    int i, j, k, l, c,preto,canal;
 
-
-    for(i=0;i<tam-1;i++)
+    for(i=0;i<altura;i++)
     {
-        valor=vetor[i];                  //compara com a posição atual
-        posicao=i;                       //manter a posição fixa em caso de não ouver troca
-
-        for(j=i+1;j<tam;j++)             //compara com as proximas posições
+        for(j=0;j<largura;j++)
         {
-            if(valor>=vetor[j])
-               {
-                    posicao=j;           //armazena a posição e o valor
-                    valor=vetor[j];
-               }
+            canal=0;
+            for(c=0;c<RGB;c++) // calcula se é branco
+            {
+                if(img->dados[c][i][j]==BRANCO)
+                    canal++;
+            }
+
+            if(canal==3) //se for branco
+            {
+                if( i-1>=0 && j-1>=0 && i+1<altura && j+1<largura ) //and não ultrapassar o vetor
+                {
+                    preto=0;                 //reinicia contador a cada pixel
+                    for(k=i-1;k<i+2;k++)     // posiciona a origem e verifica os vizinhos
+                    {
+                        for(l=j-1;l<j+2;l++)
+                        {
+                            canal=0;
+                            for(c=0;c<RGB;c++) // calcula se a vizinhança é preto
+                            {
+                                if(img->dados[c][k][l]==PRETO)
+                                    canal++;
+                            }
+
+                            if(canal==3) //se for preto
+                                preto++;
+                        }
+                    }
+                    if(preto>=PIXELS)  //pinta imagem
+                    {
+                        for(c=0;c<RGB;c++)
+                            img->dados[c][i][j]=PRETO;
+                    }
+
+                }
+            }
         }
-
-        menor=valor;                     // armazena o menor valor
-
-        vetor[posicao]= vetor[i];        //troca os valores
-        vetor[i]=menor;
     }
 }
 
 void filtroImagem(Imagem3C* img, Imagem3C* bg){
 
-    int i,j,k,l,tam,n;
+    int i,j,k,l,tam,n,altura,largura;
     double v_rgb[RGB],*dif_img;
     double dif_total,lim,mediana,mad;
 
-    tam=(double)img->altura*(double)img->largura;
+    altura=img->altura;
+    largura=img->largura;
+    tam=largura*altura;
     dif_img=malloc(img->altura*img->largura*sizeof(double));  // vetor pra armazenar o tamanho da imagem
 
     n=0;
-    for(i=0;i<img->altura;i++)
+    for(i=0;i<altura;i++)
     {
-        for(j=0;j<img->largura;j++)
+        for(j=0;j<largura;j++)
         {
             dif_total=0; // reseta pro proximo pixel
 
@@ -66,7 +102,7 @@ void filtroImagem(Imagem3C* img, Imagem3C* bg){
         }
     }
 
-    ordenaVetor(dif_img,tam);                             //ordena os valores em ordem crescente
+    qsort(dif_img,tam,sizeof(double),comparaDouble);                             //ordena os valores em ordem crescente
 
     if(tam%2!=0)                                         // se for par pega o meio se não pega a media dos pontos centrais
         mediana=dif_img[tam/2];
@@ -76,7 +112,7 @@ void filtroImagem(Imagem3C* img, Imagem3C* bg){
     for(i=0;i<tam;i++)
         dif_img[i]=fabs(dif_img[i]-mediana);             // calcula o valor absoluto da diferença entre a mediana
 
-    ordenaVetor(dif_img,tam);                            // ordena novamente pra calculo desvio absoluto mediano
+    qsort(dif_img,tam,sizeof(double),comparaDouble);                             // ordena novamente pra calculo desvio absoluto mediano
 
 
     if(tam%2!=0)                                         // calcula mad
@@ -89,9 +125,9 @@ void filtroImagem(Imagem3C* img, Imagem3C* bg){
     free(dif_img);
 
 
-   for(i=0;i<img->altura;i++)
+   for(i=0;i<altura;i++)
     {
-        for(j=0;j<img->largura;j++)
+        for(j=0;j<largura;j++)
         {
             dif_total=0; // reseta pro proximo pixel
 
@@ -115,7 +151,10 @@ void filtroImagem(Imagem3C* img, Imagem3C* bg){
         }
     }
 
-    salvaImagem3C(img,"teste.bmp");
+    for(i=0;i<LIMPEZA;i++)
+        limpaImagem(img,altura,largura);
+
+    salvaImagem3C(img,"teste_mediana.bmp");
 }
 
 int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULOS])
@@ -140,11 +179,6 @@ int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULO
             }
 
         }
-
     }
-
-
     return 0;
-
-}
 }
