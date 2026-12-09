@@ -8,7 +8,7 @@ typedef struct {
 int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULOS])
 {
     int i,j,m,menorJ,maiorJ,menorI,maiorI,largura,altura;
-    int tipo_veiculo,pos;
+    int tipo_veiculo,pos,soma=0;
     cordenada *vetor;
 
     vetor=malloc(img->altura*img->largura*sizeof(cordenada));  // aloca vetor de struct da qauntidade maxima de pixels da imagem
@@ -101,6 +101,7 @@ int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULO
     free(vetor); //desaloca o vetor struct das cordenada
 
         salvaImagem3C(img,"teste_mediana.bmp");
-
-    return *contagem;
+    for(i=0;i<4;i++)
+        soma+=contagem[i];
+    return soma;
 }
