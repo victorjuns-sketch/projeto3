@@ -1,3 +1,10 @@
+typedef struct {
+
+    int x;
+    int y;
+
+}cordenada;
+
 int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULOS])
 {
     int i,j,m,menorJ,maiorJ,menorI,maiorI,largura,altura;
