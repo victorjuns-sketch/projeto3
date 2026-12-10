@@ -5,6 +5,12 @@
 #define RGB 3
 #define BRANCO 255
 #define PRETO 0
+/*      área dos veículos           */
+#define MOTO 40*20
+#define MEDIO 93*45
+#define LONGO 197*60
+#define LONGO2 240*70
+#define MARGEM 20*10
 
 
 /*      Fatores para filtrar a imagem          */
@@ -12,14 +18,13 @@
 #define PIXELS 5
 #define LIMPEZA 5
 
+
 typedef struct {
 
     int x;
     int y;
 
 }cordenada;
-
-//copiar isso aqui
 
 typedef struct {
 
@@ -176,36 +181,32 @@ void filtroImagem(Imagem3C* img, Imagem3C* bg)
 
 }
 
-int separa_veiculo (int largura)
+int separa_veiculo (int largura, int altura)
 {
-
-    // copia isso e joga dentro do separa_veiculo
-    
     veiculo moto, carro, caminhao, carreta;
     moto.largura = 57;      moto.altura = 23;       /*erro largura = +-8 ; erro altura = +- 15*/
     carro.largura = 98;     carro.altura = 50;      /*erro largura = +-12 ; erro altura = +- 15*/
-    caminhao.largura = 240; caminhao.altura = 67;   /*erro largura = +- 20 ; erro altura = +- 23*/
-    carreta.altura = 348;   caminhao.altura = 70;   /*erro largura = +- 50 ; erro altura = +- 30*/
-    
-    int tipo_veiculo; /*0 = moto, 1 = veiculo medio, 2 = veigulo grande, 3 = veiculo gigante e 999 = não é veiculo*/
-
-    if (largura < 20 || largura > 500){
-        tipo_veiculo = 999;
-        printf ("oi\n");
-    }
-
-    if (largura > 20 && largura < 60)
-        tipo_veiculo = 0;
-    if (largura > 60 && largura < 110)
-        tipo_veiculo = 1;
-    if (largura > 110 && largura < 260)
-        tipo_veiculo = 2;
-    if (largura > 260 && largura < 500)
-        tipo_veiculo = 3;
+    caminhao.largura = 240; caminhao.altura = 67;   /*erro largura = +- 40 ; erro altura = +- 23*/
+    carreta.largura = 348;   carreta.altura = 70;   /*erro largura = +- 50 ; erro altura = +- 30*/
 
 
-    return (tipo_veiculo);
+    int tipo_veiculo,area; /*0 = moto, 1 = veiculo medio, 2 = veigulo grande, 3 = veiculo gigante e 999 = não é veiculo*/
+
+    area=largura*altura;
+
+    if ((largura > moto.largura - 8 && largura < moto.largura + 8) && (altura > moto.altura - 15&& altura < moto.altura + 15))
+        return 0;
+    else if ((largura > carro.largura - 12 && largura < carro.largura + 12) && (altura > carro.altura - 15 && altura < moto.altura + 15))
+        return 1;
+    else if ((largura > caminhao.largura - 40 && largura < caminhao.largura + 40) && (altura > caminhao.altura - 23 && altura < caminhao.altura + 23))
+        return 2;
+    else if ((largura > carreta.largura - 50 && largura < carreta.largura + 50) && (altura > carreta.altura - 30 && altura < carreta.altura + 30))
+        return 3;
+
+
+    return 999;
 }
+
 
 int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULOS])
 {
@@ -294,8 +295,8 @@ int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULO
                 }
                 largura = maiorJ - menorJ; //descobre a largura do carro
                 altura= maiorI - menorI;   //descobre a altura do carro
-                tipo_veiculo = separa_veiculo (largura);
-                if(tipo_veiculo != 999)
+                tipo_veiculo = separa_veiculo (largura , altura);
+                if(tipo_veiculo != 999 && largura > 35 && largura < 400)
                     contagem[tipo_veiculo]++; //aumenta no contador
             }
         }
@@ -303,9 +304,7 @@ int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULO
     free(vetor); //desaloca o vetor struct das cordenada
 
         salvaImagem3C(img,"teste_mediana.bmp");
-
     for(i=0;i<4;i++)
         soma+=contagem[i];
-
     return soma;
 }
