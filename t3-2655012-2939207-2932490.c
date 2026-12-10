@@ -1,9 +1,19 @@
+/*
+Guilherme Silva 2655012
+Thomaz 2939207
+Victor 2932490
+*/
+
+
+
 #include "trabalho3.h"
-#include<stdlib.h>
+#include <stdlib.h>
+#include <stdio.h>
 #include <math.h>
 #define RGB 3
 #define BRANCO 255
 #define PRETO 0
+
 
 /*      Fatores para filtrar a imagem          */
 #define FATOR 1
@@ -16,6 +26,8 @@ typedef struct {
     int y;
 
 }cordenada;
+
+//copiar isso aqui
 
 typedef struct {
 
@@ -37,26 +49,40 @@ void limpaImagem(Imagem3C* img,int altura,int largura)
 {
     int i, j, k, l, c,preto,canal;
 
-    for(i=0;i<altura;i++)
+    for(i=0; i<altura; i++)
     {
-        for(j=0;j<largura;j++)
+        for(j=0; j<largura; j++)
         {
-            if(img->dados[0][i][j]==BRANCO)
+            canal=0;
+            for(c=0; c<RGB; c++) // calcula se é branco
+            {
+                if(img->dados[c][i][j]==BRANCO)
+                    canal++;
+            }
+
+            if(canal==3) //se for branco
             {
                 if( i-1>=0 && j-1>=0 && i+1<altura && j+1<largura ) //and não ultrapassar o vetor
                 {
                     preto=0;                 //reinicia contador a cada pixel
-                    for(k=i-1;k<i+2;k++)     // posiciona a origem e verifica os vizinhos
+                    for(k=i-1; k<i+2; k++)   // posiciona a origem e verifica os vizinhos
                     {
-                        for(l=j-1;l<j+2;l++)
+                        for(l=j-1; l<j+2; l++)
                         {
-                            if(img->dados[0][k][l]==PRETO)
+                            canal=0;
+                            for(c=0; c<RGB; c++) // calcula se a vizinhança é preto
+                            {
+                                if(img->dados[c][k][l]==PRETO)
+                                    canal++;
+                            }
+
+                            if(canal==3) //se for preto
                                 preto++;
                         }
                     }
                     if(preto>=PIXELS)  //pinta imagem
                     {
-                        for(c=0;c<RGB;c++)
+                        for(c=0; c<RGB; c++)
                             img->dados[c][i][j]=PRETO;
                     }
 
@@ -66,7 +92,8 @@ void limpaImagem(Imagem3C* img,int altura,int largura)
     }
 }
 
-void filtroImagem(Imagem3C* img, Imagem3C* bg){
+void filtroImagem(Imagem3C* img, Imagem3C* bg)
+{
 
     int i,j,k,l,tam,n,altura,largura;
     double v_rgb[RGB],*dif_img;
@@ -78,13 +105,13 @@ void filtroImagem(Imagem3C* img, Imagem3C* bg){
     dif_img=malloc(img->altura*img->largura*sizeof(double));  // vetor pra armazenar o tamanho da imagem
 
     n=0;
-    for(i=0;i<altura;i++)
+    for(i=0; i<altura; i++)
     {
-        for(j=0;j<largura;j++)
+        for(j=0; j<largura; j++)
         {
             dif_total=0; // reseta pro proximo pixel
 
-            for(k=0;k<RGB;k++)
+            for(k=0; k<RGB; k++)
             {
                 v_rgb[k] = abs(img->dados[k][i][j]-bg->dados[k][i][j]);     // calcula variação diferença pra cada canal
                 dif_total+=v_rgb[k]*v_rgb[k];                                   //acumula a soma dos quadrados
@@ -107,7 +134,7 @@ void filtroImagem(Imagem3C* img, Imagem3C* bg){
     else
         mediana=(dif_img[tam/2]+dif_img[(tam/2)-1])/2;   // calcula mediana
 
-    for(i=0;i<tam;i++)
+    for(i=0; i<tam; i++)
         dif_img[i]=fabs(dif_img[i]-mediana);             // calcula o valor absoluto da diferença entre a mediana
 
     qsort(dif_img,tam,sizeof(double),comparaDouble);                             // ordena novamente pra calculo desvio absoluto mediano
@@ -123,51 +150,53 @@ void filtroImagem(Imagem3C* img, Imagem3C* bg){
     free(dif_img);
 
 
-   for(i=0;i<altura;i++)
+    for(i=0; i<altura; i++)
     {
-        for(j=0;j<largura;j++)
+        for(j=0; j<largura; j++)
         {
             dif_total=0; // reseta pro proximo pixel
 
-            for(k=0;k<RGB;k++)
+            for(k=0; k<RGB; k++)
             {
                 v_rgb[k] = abs(img->dados[k][i][j]-bg->dados[k][i][j]); // calcula variação diferença pra cada canal
                 dif_total+=v_rgb[k]*v_rgb[k]; //acumula a soma dos quadrados
             }
 
-             dif_total=sqrt(dif_total); // calcula o modulo do vetor diferença
+            dif_total=sqrt(dif_total); // calcula o modulo do vetor diferença
 
 
-            if(dif_total>lim){          //se a diferença for grande o pixel muda para preto ou para branco
-                for(l=0;l<3;l++)
+            if(dif_total>lim)           //se a diferença for grande o pixel muda para preto ou para branco
+            {
+                for(l=0; l<3; l++)
                     img->dados[l][i][j] = BRANCO;
             }
-            else{
-                for(l=0;l<3;l++)
+            else
+            {
+                for(l=0; l<3; l++)
                     img->dados[l][i][j] = PRETO;
             }
         }
     }
 
-    for(i=0;i<LIMPEZA;i++)
+    for(i=0; i<LIMPEZA; i++)
         limpaImagem(img,altura,largura);
 
-    salvaImagem3C(img,"teste_mediana.bmp");
+
 }
 
-int separa_veiculo (int largura, int altura)
+int separa_veiculo (int largura, int altura)    //função que categoriza os veiculos
 {
     veiculo moto, carro, caminhao, carreta;
-    moto.largura = 57;      moto.altura = 23;       /*erro largura = +-8 ; erro altura = +- 15*/
-    carro.largura = 98;     carro.altura = 50;      /*erro largura = +-12 ; erro altura = +- 15*/
-    caminhao.largura = 240; caminhao.altura = 67;   /*erro largura = +- 40 ; erro altura = +- 23*/
-    carreta.largura = 348;   carreta.altura = 70;   /*erro largura = +- 50 ; erro altura = +- 30*/
+    moto.largura = 57;      moto.altura = 23;       /*margem de erro =  +- 20*/
+    carro.largura = 98;     carro.altura = 50;      /*margem de erro =  +- 50*/
+    caminhao.largura = 240; caminhao.altura = 67;   /*margem de erro =  +- 60*/
+    carreta.largura = 348;   carreta.altura = 70;   /*margem de erro =  +- 80*/
 
     int tipo_veiculo,area; /*0 = moto, 1 = veiculo medio, 2 = veigulo grande, 3 = veiculo gigante e 999 = não é veiculo*/
 
     area=largura*altura;
-
-    if (((largura > moto.largura - 40 && largura < moto.largura + 40) && (altura > moto.altura - 40 && altura < moto.altura + 40)) && (area >= 50*20 && area< 90*40))
+                        // se a largura, altura e área está dentro da margem de cada veículo
+    if (((largura > moto.largura - 10 && largura < moto.largura + 10) && (altura > moto.altura - 10 && altura < moto.altura + 10)) && (area >= 50*20 && area< 90*40))
         return 0;
     else if (((largura > carro.largura - 50 && largura < carro.largura + 50) && (altura > carro.altura - 50 && altura < moto.altura + 50)) && (area>=90*40&&area<=197*59))
         return 1;
@@ -179,6 +208,9 @@ int separa_veiculo (int largura, int altura)
 
     return 999;
 }
+
+
+    //função que retira veículos já contados da imagem
 int limpa_veiculo(int largura,int altura,int maioJ,int menorJ,int menorI,int maiorI, Imagem3C* img)
 {
     int i, j;
@@ -192,17 +224,21 @@ int limpa_veiculo(int largura,int altura,int maioJ,int menorJ,int menorI,int mai
     }
 }
 
+
 int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULOS])
 {
-    int i,j,m,menorJ,maiorJ,menorI,maiorI,largura,altura;
-    int tipo_veiculo,pos,soma=0;
-    cordenada *vetor;
+    int i,j,k;                  //indices de loop
+    int tipo_veiculo,pos,soma_veiculo=0; //variaveis
+    int menorJ, maiorJ, menorI, maiorI, largura, altura; //variaveis de posição e medidas
 
-    vetor=malloc(img->altura*img->largura*sizeof(cordenada));  // aloca vetor de struct da qauntidade maxima de pixels da imagem
+    cordenada *compara;
+
+    compara=malloc(img->altura*img->largura*sizeof(cordenada));  // aloca compara de struct da qauntidade maxima de pixels da imagem
 
 
     filtroImagem(img, bg);
-    for (i = 0 ; i < 4 ; i++){
+
+    for (i = 0 ; i < 4 ; i++){          //inicializa o vetor = 0
         contagem[i] = 0;
     }
 
@@ -213,80 +249,80 @@ int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULO
             if (img->dados[0][i][j] == BRANCO) //encontra o primeiro pixel branco
             {
                 pos=0;                         //posição do vetor
-                m=1;                           //alimenta o vetor com os visinhos branco
+                k=1;                           //alimenta o vetor com os visinhos branco
 
                 img->dados[0][i][j] = PRETO;   // pinta a origem de preto
 
-                vetor[pos].x=i;                //armazena as cordenadas de origem
-                vetor[pos].y=j;
+                compara[pos].x=i;                //armazena as cordenadas de origem
+                compara[pos].y=j;
 
                 maiorJ=j;                      //seta as cordenadas para comparar
                 menorJ=j;
                 maiorI=i;
                 menorI=i;
 
-                while(m>pos)    //enquanto não verificar todos os vizinhos
+                while(k>pos)    //enquanto não verificar todos os vizinhos
                 {
-                    if(vetor[pos].y + 1 < img->largura) //se não passarda imagem
+                    if(compara[pos].y + 1 < img->largura) //se não passarda imagem
                     {
-                        if ( img -> dados[0][vetor[pos].x][vetor[pos].y + 1] == BRANCO) // verifica se pixel da direita é branco
+                        if ( img -> dados[0][compara[pos].x][compara[pos].y + 1] == BRANCO) // verifica se pixel da direita é branco
                         {
-                            vetor[m].x=vetor[pos].x;   //armazena no vetor para comparar no proximo loop
-                            vetor[m].y=vetor[pos].y+1;
-                            img -> dados[0][vetor[m].x][vetor[m].y] = PRETO;
-                            if(maiorJ<vetor[m].y)      //compara se é maior ou menor a cordenada
-                                maiorJ=vetor[m].y;
-                            if(menorJ>vetor[m].y)
-                                menorJ=vetor[m].y;
-                            m++;                       // atualiza contador armazenador de cordenada
+                            compara[k].x=compara[pos].x;   //armazena no vetor para comparar no proximo loop
+                            compara[k].y=compara[pos].y+1;
+                            img -> dados[0][compara[k].x][compara[k].y] = PRETO;
+                            if(maiorJ<compara[k].y)      //compara se é maior ou menor a cordenada
+                                maiorJ=compara[k].y;
+                            if(menorJ>compara[k].y)
+                                menorJ=compara[k].y;
+                            k++;                       // atualiza contador armazenador de cordenada
                         }
                     }
 
-                    if(vetor[pos].y - 1 >= 0)
+                    if(compara[pos].y - 1 >= 0)
                     {
-                        if ( img -> dados[0][ vetor[pos].x][vetor[pos].y - 1] == BRANCO)
+                        if ( img -> dados[0][ compara[pos].x][compara[pos].y - 1] == BRANCO)
                         {
-                            vetor[m].x=vetor[pos].x;
-                            vetor[m].y=vetor[pos].y-1;
-                            img -> dados[0][vetor[m].x][vetor[m].y] = PRETO;
+                            compara[k].x=compara[pos].x;
+                            compara[k].y=compara[pos].y-1;
+                            img -> dados[0][compara[k].x][compara[k].y] = PRETO;
 
-                            if(maiorJ<vetor[m].y)
-                                maiorJ=vetor[m].y;
-                            if(menorJ>vetor[m].y)
-                                menorJ=vetor[m].y;
-                            m++;
-                        }
-                    }
-
-
-                    if(vetor[pos].x+1 < img->altura)
-                    {
-                        if ( img -> dados[0][ vetor[pos].x+1][vetor[pos].y] == BRANCO)
-                        {
-                            vetor[m].x=vetor[pos].x+1;
-                            vetor[m].y=vetor[pos].y;
-                            img -> dados[0][vetor[m].x][vetor[m].y] = PRETO;
-                            if(maiorI<vetor[m].x)
-                                maiorI=vetor[m].x;
-                            if(menorI>vetor[m].x)
-                                menorI=vetor[m].x;
-                            m++;
+                            if(maiorJ<compara[k].y)
+                                maiorJ=compara[k].y;
+                            if(menorJ>compara[k].y)
+                                menorJ=compara[k].y;
+                            k++;
                         }
                     }
 
 
-                    if(vetor[pos].x-1>=0)
+                    if(compara[pos].x+1 < img->altura)
                     {
-                        if ( img -> dados[0][vetor[pos].x-1][vetor[pos].y] == BRANCO)
+                        if ( img -> dados[0][ compara[pos].x+1][compara[pos].y] == BRANCO)
                         {
-                            vetor[m].x=vetor[pos].x-1;
-                            vetor[m].y=vetor[pos].y;
-                            img -> dados[0][vetor[m].x][vetor[m].y] = PRETO;
-                            if(maiorI<vetor[m].x)
-                                maiorI=vetor[m].x;
-                            if(menorI>vetor[m].x)
-                                menorI=vetor[m].x;
-                            m++;
+                            compara[k].x=compara[pos].x+1;
+                            compara[k].y=compara[pos].y;
+                            img -> dados[0][compara[k].x][compara[k].y] = PRETO;
+                            if(maiorI<compara[k].x)
+                                maiorI=compara[k].x;
+                            if(menorI>compara[k].x)
+                                menorI=compara[k].x;
+                            k++;
+                        }
+                    }
+
+
+                    if(compara[pos].x-1>=0)
+                    {
+                        if ( img -> dados[0][compara[pos].x-1][compara[pos].y] == BRANCO)
+                        {
+                            compara[k].x=compara[pos].x-1;
+                            compara[k].y=compara[pos].y;
+                            img -> dados[0][compara[k].x][compara[k].y] = PRETO;
+                            if(maiorI<compara[k].x)
+                                maiorI=compara[k].x;
+                            if(menorI>compara[k].x)
+                                menorI=compara[k].x;
+                            k++;
                         }
                     }
 
@@ -294,18 +330,18 @@ int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULO
                 }
                 largura = maiorJ - menorJ; //descobre a largura do carro
                 altura= maiorI - menorI;   //descobre a altura do carro
+
                 tipo_veiculo = separa_veiculo (largura,altura);
-                limpa_veiculo(largura,altura,maiorJ,menorJ,menorI,maiorI,img);
+
                 if(tipo_veiculo != 999)
                     contagem[tipo_veiculo]++; //aumenta no contador
             }
         }
     }
-    free(vetor); //desaloca o vetor struct das cordenada
+    free(compara); //desaloca o vetor struct das cordenada
 
-       // salvaImagem3C(img,"teste_mediana.bmp");
     for(i=0;i<4;i++)
-        soma+=contagem[i];
+        soma_veiculo+=contagem[i];
 
-    return soma;
+    return soma_veiculo;
 }
