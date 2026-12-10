@@ -182,16 +182,15 @@ int separa_veiculo (int largura, int altura)
     moto.largura = 57;      moto.altura = 23;       /*erro largura = +-8 ; erro altura = +- 15*/
     carro.largura = 98;     carro.altura = 50;      /*erro largura = +-12 ; erro altura = +- 15*/
     caminhao.largura = 240; caminhao.altura = 67;   /*erro largura = +- 40 ; erro altura = +- 23*/
-    carreta.altura = 348;   caminhao.altura = 70;   /*erro largura = +- 50 ; erro altura = +- 30*/
+    carreta.largura = 348;   caminhao.altura = 70;   /*erro largura = +- 50 ; erro altura = +- 30*/
     
-    int tipo_veiculo; /*0 = moto, 1 = veiculo medio, 2 = veigulo grande, 3 = veiculo gigante e 999 = não é veiculo*/
     int tipo_veiculo,area; /*0 = moto, 1 = veiculo medio, 2 = veigulo grande, 3 = veiculo gigante e 999 = não é veiculo*/
     
     area=largura*altura;
 
     if ((largura > moto.largura - 8 && largura < moto.largura + 8) && (altura > moto.altura - 15&& altura < moto.altura + 15))
         return 0;
-    else if ((largura > carro.largura - 12 && largura < carro.largura + 12) && (altura > carro.altura - 15 && carro < moto.altura + 15))
+    else if ((largura > carro.largura - 12 && largura < carro.largura + 12) && (altura > carro.altura - 15 && altura < moto.altura + 15))
         return 1;
     else if ((largura > caminhao.largura - 40 && largura < caminhao.largura + 40) && (altura > caminhao.altura - 23 && altura < caminhao.altura + 23))
         return 2;
