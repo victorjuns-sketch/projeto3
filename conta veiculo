@@ -59,7 +59,7 @@ int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULO
 
                 while(m>pos)    //enquanto não verificar todos os vizinhos
                 {
-                    if(vetor[pos].y + 1 < img->largura)
+                    if(vetor[pos].y + 1 < img->largura) //se não passarda imagem
                     {
                         if ( img -> dados[0][vetor[pos].x][vetor[pos].y + 1] == BRANCO) // verifica se pixel da direita é branco
                         {
@@ -74,7 +74,7 @@ int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULO
                         }
                     }
 
-                    if(vetor[pos].y - 1 >= 0)
+                    if(vetor[pos].y - 1 >= 0) 
                     {
                         if ( img -> dados[0][ vetor[pos].x][vetor[pos].y - 1] == BRANCO)
                         {
