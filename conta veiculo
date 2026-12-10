@@ -105,3 +105,22 @@ int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULO
         soma+=contagem[i];
     return soma;
 }
+
+int separa_veiculo (int largura, int altura)
+{
+    int tipo_veiculo,area; /*0 = moto, 1 = veiculo medio, 2 = veigulo grande, 3 = veiculo gigante e 999 = não é veiculo*/
+    
+    area=largura*altura;
+
+    if (area>=57*23&&area<90*40)
+        return 0;
+    else if (area>=90*40&&area<=100*50)
+        return 1;
+    else if (area>=197*59&&area<=350*70)
+        return 2;
+    else
+        return 3;
+
+
+    return 999;
+}
