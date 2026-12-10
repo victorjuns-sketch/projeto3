@@ -12,7 +12,21 @@
 #define PIXELS 5
 #define LIMPEZA 5
 
+typedef struct {
 
+    int x;
+    int y;
+
+}cordenada;
+
+//copiar isso aqui
+
+typedef struct {
+
+    int largura;
+    int altura;
+
+}veiculo;
 
 int comparaDouble(const void *a, const void *b) // comparação para o qsort() do stdlib
 {
@@ -164,6 +178,15 @@ void filtroImagem(Imagem3C* img, Imagem3C* bg)
 
 int separa_veiculo (int largura)
 {
+
+    // copia isso e joga dentro do separa_veiculo
+    
+    veiculo moto, carro, caminhao, carreta;
+    moto.largura = 57;      moto.altura = 23;       /*erro largura = +-8 ; erro altura = +- 15*/
+    carro.largura = 98;     carro.altura = 50;      /*erro largura = +-12 ; erro altura = +- 15*/
+    caminhao.largura = 240; caminhao.altura = 67;   /*erro largura = +- 20 ; erro altura = +- 23*/
+    carreta.altura = 348;   caminhao.altura = 70;   /*erro largura = +- 50 ; erro altura = +- 30*/
+    
     int tipo_veiculo; /*0 = moto, 1 = veiculo medio, 2 = veigulo grande, 3 = veiculo gigante e 999 = não é veiculo*/
 
     if (largura < 20 || largura > 500){
@@ -186,101 +209,103 @@ int separa_veiculo (int largura)
 
 int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULOS])
 {
-    int i,j,l,m,menorJ,maiorJ,tamanho;
-    int preenchido = 0, tipo_veiculo;
+    int i,j,m,menorJ,maiorJ,menorI,maiorI,largura,altura;
+    int tipo_veiculo,pos,soma=0;
+    cordenada *vetor;
+
+    vetor=malloc(img->altura*img->largura*sizeof(cordenada));  // aloca vetor de struct da qauntidade maxima de pixels da imagem
 
 
     filtroImagem(img, bg);
-
     for (i = 0 ; i < 4 ; i++){
         contagem[i] = 0;
     }
-    //encontra o primeiro pixel branco
 
     for(i = 1; i < img->altura -1; i++)
     {
         for(j = 1; j < img->largura -1; j++)
         {
-            if (img->dados[0][i][j] == BRANCO)
+            if (img->dados[0][i][j] == BRANCO) //encontra o primeiro pixel branco
             {
-                maiorJ = j + 1;
-                menorJ = j - 1;
-                l = i;
-                m = j;
-                tamanho = 0;
+                pos=0;                         //posição do vetor
+                m=1;                           //alimenta o vetor com os visinhos branco
 
-                while(!preenchido)
+                img->dados[0][i][j] = PRETO;   // pinta a origem de preto
+
+                vetor[pos].x=i;                //armazena as cordenadas de origem
+                vetor[pos].y=j;
+
+                maiorJ=j;                      //seta as cordenadas para comparar
+                menorJ=j;
+                maiorI=i;
+                menorI=i;
+
+                while(m>pos)    //enquanto não verificar todos os vizinhos
                 {
-
-                    if ( img -> dados[0][l][m + 1] == BRANCO)
+                    if ( img -> dados[0][vetor[pos].x][vetor[pos].y + 1] == BRANCO) // verifica se pixel da direita é branco
                     {
-                        img -> dados[0][l][m + 1] = PRETO;
-
-                        if (m > maiorJ)
-                            maiorJ = m;
-                        if (m < menorJ)
-                            menorJ = m;
-
-                        preenchido++;
+                        vetor[m].x=vetor[pos].x;   //armazena no vetor para comparar no proximo loop
+                        vetor[m].y=vetor[pos].y+1;
+                        img -> dados[0][vetor[m].x][vetor[m].y] = PRETO;
+                        if(maiorJ<vetor[m].y)      //compara se é maior ou menor a cordenada
+                            maiorJ=vetor[m].y;
+                        if(menorJ>vetor[m].y)
+                            menorJ=vetor[m].y;
+                        m++;                       // atualiza contador armazenador de cordenada
                     }
 
-                    if ( img -> dados[0][l][m - 1] == BRANCO)
+                    if ( img -> dados[0][ vetor[pos].x][vetor[pos].y - 1] == BRANCO)
                     {
-                        img -> dados[0][l][m - 1] = PRETO;
-                        if (m > maiorJ)
-                            maiorJ = m;
-                        if (m < menorJ)
-                            menorJ = m;
+                        vetor[m].x=vetor[pos].x;
+                        vetor[m].y=vetor[pos].y-1;
+                        img -> dados[0][vetor[m].x][vetor[m].y] = PRETO;
 
-                        preenchido++;
+                        if(maiorJ<vetor[m].y)
+                            maiorJ=vetor[m].y;
+                        if(menorJ>vetor[m].y)
+                            menorJ=vetor[m].y;
+                        m++;
                     }
 
-                    if ( img -> dados[0][l + 1][m] == BRANCO)
+                    if ( img -> dados[0][ vetor[pos].x+1][vetor[pos].y] == BRANCO)
                     {
-                        img -> dados[0][l + 1][m] = PRETO;
-                        if (m > maiorJ)
-                            maiorJ = m;
-                        if (m < menorJ)
-                            menorJ = m;
-
-                        preenchido++;
+                        vetor[m].x=vetor[pos].x+1;
+                        vetor[m].y=vetor[pos].y;
+                        img -> dados[0][vetor[m].x][vetor[m].y] = PRETO;
+                        if(maiorI<vetor[m].x)
+                            maiorI=vetor[m].x;
+                        if(menorI>vetor[m].x)
+                            menorI=vetor[m].x;
+                        m++;
                     }
 
-                    if ( img -> dados[0][l - 1][m] == BRANCO)
+                    if ( img -> dados[0][vetor[pos].x-1][vetor[pos].y] == BRANCO)
                     {
-                        img -> dados[0][l - 1][m] = PRETO;
-                        if (m > maiorJ)
-                            maiorJ = m;
-                        if (m < menorJ)
-                            menorJ = m;
-
-                        preenchido++;
+                        vetor[m].x=vetor[pos].x-1;
+                        vetor[m].y=vetor[pos].y;
+                        img -> dados[0][vetor[m].x][vetor[m].y] = PRETO;
+                        if(maiorI<vetor[m].x)
+                            maiorI=vetor[m].x;
+                        if(menorI>vetor[m].x)
+                            menorI=vetor[m].x;
+                        m++;
                     }
-
-                    if(preenchido == 0){
-                        preenchido = 1;
-                    }
-                    else{
-                        preenchido = 0;
-                    }
-
-                    m++;
-                    if(m%j == 0)
-                        l++;
-
-
+                    pos++;
                 }
-
-                tamanho = maiorJ - menorJ; //descobre a largura do carro
-                img->dados[0][i][j] = PRETO;
-                tipo_veiculo = separa_veiculo (tamanho);
+                largura = maiorJ - menorJ; //descobre a largura do carro
+                altura= maiorI - menorI;   //descobre a altura do carro
+                tipo_veiculo = separa_veiculo (largura);
                 if(tipo_veiculo != 999)
                     contagem[tipo_veiculo]++; //aumenta no contador
-                printf("%d\n" , tamanho);
-
             }
         }
     }
-    salvaImagem3C(img,"teste_mediana.bmp");
-    return *contagem;
+    free(vetor); //desaloca o vetor struct das cordenada
+
+        salvaImagem3C(img,"teste_mediana.bmp");
+
+    for(i=0;i<4;i++)
+        soma+=contagem[i];
+
+    return soma;
 }
