@@ -1,11 +1,9 @@
 #include "trabalho3.h"
-#include <stdlib.h>
-#include <stdio.h>
+#include<stdlib.h>
 #include <math.h>
 #define RGB 3
 #define BRANCO 255
 #define PRETO 0
-
 
 /*      Fatores para filtrar a imagem          */
 #define FATOR 1
@@ -18,8 +16,6 @@ typedef struct {
     int y;
 
 }cordenada;
-
-//copiar isso aqui
 
 typedef struct {
 
@@ -41,40 +37,26 @@ void limpaImagem(Imagem3C* img,int altura,int largura)
 {
     int i, j, k, l, c,preto,canal;
 
-    for(i=0; i<altura; i++)
+    for(i=0;i<altura;i++)
     {
-        for(j=0; j<largura; j++)
+        for(j=0;j<largura;j++)
         {
-            canal=0;
-            for(c=0; c<RGB; c++) // calcula se é branco
-            {
-                if(img->dados[c][i][j]==BRANCO)
-                    canal++;
-            }
-
-            if(canal==3) //se for branco
+            if(img->dados[0][i][j]==BRANCO)
             {
                 if( i-1>=0 && j-1>=0 && i+1<altura && j+1<largura ) //and não ultrapassar o vetor
                 {
                     preto=0;                 //reinicia contador a cada pixel
-                    for(k=i-1; k<i+2; k++)   // posiciona a origem e verifica os vizinhos
+                    for(k=i-1;k<i+2;k++)     // posiciona a origem e verifica os vizinhos
                     {
-                        for(l=j-1; l<j+2; l++)
+                        for(l=j-1;l<j+2;l++)
                         {
-                            canal=0;
-                            for(c=0; c<RGB; c++) // calcula se a vizinhança é preto
-                            {
-                                if(img->dados[c][k][l]==PRETO)
-                                    canal++;
-                            }
-
-                            if(canal==3) //se for preto
+                            if(img->dados[0][k][l]==PRETO)
                                 preto++;
                         }
                     }
                     if(preto>=PIXELS)  //pinta imagem
                     {
-                        for(c=0; c<RGB; c++)
+                        for(c=0;c<RGB;c++)
                             img->dados[c][i][j]=PRETO;
                     }
 
@@ -84,8 +66,7 @@ void limpaImagem(Imagem3C* img,int altura,int largura)
     }
 }
 
-void filtroImagem(Imagem3C* img, Imagem3C* bg)
-{
+void filtroImagem(Imagem3C* img, Imagem3C* bg){
 
     int i,j,k,l,tam,n,altura,largura;
     double v_rgb[RGB],*dif_img;
@@ -97,13 +78,13 @@ void filtroImagem(Imagem3C* img, Imagem3C* bg)
     dif_img=malloc(img->altura*img->largura*sizeof(double));  // vetor pra armazenar o tamanho da imagem
 
     n=0;
-    for(i=0; i<altura; i++)
+    for(i=0;i<altura;i++)
     {
-        for(j=0; j<largura; j++)
+        for(j=0;j<largura;j++)
         {
             dif_total=0; // reseta pro proximo pixel
 
-            for(k=0; k<RGB; k++)
+            for(k=0;k<RGB;k++)
             {
                 v_rgb[k] = abs(img->dados[k][i][j]-bg->dados[k][i][j]);     // calcula variação diferença pra cada canal
                 dif_total+=v_rgb[k]*v_rgb[k];                                   //acumula a soma dos quadrados
@@ -126,7 +107,7 @@ void filtroImagem(Imagem3C* img, Imagem3C* bg)
     else
         mediana=(dif_img[tam/2]+dif_img[(tam/2)-1])/2;   // calcula mediana
 
-    for(i=0; i<tam; i++)
+    for(i=0;i<tam;i++)
         dif_img[i]=fabs(dif_img[i]-mediana);             // calcula o valor absoluto da diferença entre a mediana
 
     qsort(dif_img,tam,sizeof(double),comparaDouble);                             // ordena novamente pra calculo desvio absoluto mediano
@@ -142,38 +123,36 @@ void filtroImagem(Imagem3C* img, Imagem3C* bg)
     free(dif_img);
 
 
-    for(i=0; i<altura; i++)
+   for(i=0;i<altura;i++)
     {
-        for(j=0; j<largura; j++)
+        for(j=0;j<largura;j++)
         {
             dif_total=0; // reseta pro proximo pixel
 
-            for(k=0; k<RGB; k++)
+            for(k=0;k<RGB;k++)
             {
                 v_rgb[k] = abs(img->dados[k][i][j]-bg->dados[k][i][j]); // calcula variação diferença pra cada canal
                 dif_total+=v_rgb[k]*v_rgb[k]; //acumula a soma dos quadrados
             }
 
-            dif_total=sqrt(dif_total); // calcula o modulo do vetor diferença
+             dif_total=sqrt(dif_total); // calcula o modulo do vetor diferença
 
 
-            if(dif_total>lim)           //se a diferença for grande o pixel muda para preto ou para branco
-            {
-                for(l=0; l<3; l++)
+            if(dif_total>lim){          //se a diferença for grande o pixel muda para preto ou para branco
+                for(l=0;l<3;l++)
                     img->dados[l][i][j] = BRANCO;
             }
-            else
-            {
-                for(l=0; l<3; l++)
+            else{
+                for(l=0;l<3;l++)
                     img->dados[l][i][j] = PRETO;
             }
         }
     }
 
-    for(i=0; i<LIMPEZA; i++)
+    for(i=0;i<LIMPEZA;i++)
         limpaImagem(img,altura,largura);
 
-
+    salvaImagem3C(img,"teste_mediana.bmp");
 }
 
 int separa_veiculo (int largura, int altura)
@@ -182,7 +161,7 @@ int separa_veiculo (int largura, int altura)
     moto.largura = 57;      moto.altura = 23;       /*erro largura = +-8 ; erro altura = +- 15*/
     carro.largura = 98;     carro.altura = 50;      /*erro largura = +-12 ; erro altura = +- 15*/
     caminhao.largura = 240; caminhao.altura = 67;   /*erro largura = +- 40 ; erro altura = +- 23*/
-    carreta.largura = 348;   caminhao.altura = 70;   /*erro largura = +- 50 ; erro altura = +- 30*/
+    carreta.largura = 348;   carreta.altura = 70;   /*erro largura = +- 50 ; erro altura = +- 30*/
 
     int tipo_veiculo,area; /*0 = moto, 1 = veiculo medio, 2 = veigulo grande, 3 = veiculo gigante e 999 = não é veiculo*/
 
@@ -199,6 +178,18 @@ int separa_veiculo (int largura, int altura)
 
 
     return 999;
+}
+int limpa_veiculo(int largura,int altura,int maioJ,int menorJ,int menorI,int maiorI, Imagem3C* img)
+{
+    int i, j;
+
+    for(i=menorI;i<maiorI;i++)
+    {
+        for(j=menorJ;j<maioJ;j++)
+        {
+             img->dados[0][i][j] = PRETO;
+        }
+    }
 }
 
 int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULOS])
@@ -304,6 +295,7 @@ int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULO
                 largura = maiorJ - menorJ; //descobre a largura do carro
                 altura= maiorI - menorI;   //descobre a altura do carro
                 tipo_veiculo = separa_veiculo (largura,altura);
+                limpa_veiculo(largura,altura,maiorJ,menorJ,menorI,maiorI,img);
                 if(tipo_veiculo != 999)
                     contagem[tipo_veiculo]++; //aumenta no contador
             }
