@@ -215,9 +215,9 @@ int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULO
         contagem[i] = 0;
     }
 
-    for(i = 1; i < img->altura -1; i++)
+    for(i = 0; i < img->altura; i++)
     {
-        for(j = 1; j < img->largura -1; j++)
+        for(j = 0; j < img->largura; j++)
         {
             if (img->dados[0][i][j] == BRANCO) //encontra o primeiro pixel branco
             {
@@ -236,59 +236,74 @@ int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULO
 
                 while(m>pos)    //enquanto não verificar todos os vizinhos
                 {
-                    if ( img -> dados[0][vetor[pos].x][vetor[pos].y + 1] == BRANCO) // verifica se pixel da direita é branco
+                    if(vetor[pos].y + 1 < img->largura) //se não passarda imagem
                     {
-                        vetor[m].x=vetor[pos].x;   //armazena no vetor para comparar no proximo loop
-                        vetor[m].y=vetor[pos].y+1;
-                        img -> dados[0][vetor[m].x][vetor[m].y] = PRETO;
-                        if(maiorJ<vetor[m].y)      //compara se é maior ou menor a cordenada
-                            maiorJ=vetor[m].y;
-                        if(menorJ>vetor[m].y)
-                            menorJ=vetor[m].y;
-                        m++;                       // atualiza contador armazenador de cordenada
+                        if ( img -> dados[0][vetor[pos].x][vetor[pos].y + 1] == BRANCO) // verifica se pixel da direita é branco
+                        {
+                            vetor[m].x=vetor[pos].x;   //armazena no vetor para comparar no proximo loop
+                            vetor[m].y=vetor[pos].y+1;
+                            img -> dados[0][vetor[m].x][vetor[m].y] = PRETO;
+                            if(maiorJ<vetor[m].y)      //compara se é maior ou menor a cordenada
+                                maiorJ=vetor[m].y;
+                            if(menorJ>vetor[m].y)
+                                menorJ=vetor[m].y;
+                            m++;                       // atualiza contador armazenador de cordenada
+                        }
                     }
 
-                    if ( img -> dados[0][ vetor[pos].x][vetor[pos].y - 1] == BRANCO)
+                    if(vetor[pos].y - 1 >= 0)
                     {
-                        vetor[m].x=vetor[pos].x;
-                        vetor[m].y=vetor[pos].y-1;
-                        img -> dados[0][vetor[m].x][vetor[m].y] = PRETO;
+                        if ( img -> dados[0][ vetor[pos].x][vetor[pos].y - 1] == BRANCO)
+                        {
+                            vetor[m].x=vetor[pos].x;
+                            vetor[m].y=vetor[pos].y-1;
+                            img -> dados[0][vetor[m].x][vetor[m].y] = PRETO;
 
-                        if(maiorJ<vetor[m].y)
-                            maiorJ=vetor[m].y;
-                        if(menorJ>vetor[m].y)
-                            menorJ=vetor[m].y;
-                        m++;
+                            if(maiorJ<vetor[m].y)
+                                maiorJ=vetor[m].y;
+                            if(menorJ>vetor[m].y)
+                                menorJ=vetor[m].y;
+                            m++;
+                        }
                     }
 
-                    if ( img -> dados[0][ vetor[pos].x+1][vetor[pos].y] == BRANCO)
+
+                    if(vetor[pos].x+1 < img->altura)
                     {
-                        vetor[m].x=vetor[pos].x+1;
-                        vetor[m].y=vetor[pos].y;
-                        img -> dados[0][vetor[m].x][vetor[m].y] = PRETO;
-                        if(maiorI<vetor[m].x)
-                            maiorI=vetor[m].x;
-                        if(menorI>vetor[m].x)
-                            menorI=vetor[m].x;
-                        m++;
+                        if ( img -> dados[0][ vetor[pos].x+1][vetor[pos].y] == BRANCO)
+                        {
+                            vetor[m].x=vetor[pos].x+1;
+                            vetor[m].y=vetor[pos].y;
+                            img -> dados[0][vetor[m].x][vetor[m].y] = PRETO;
+                            if(maiorI<vetor[m].x)
+                                maiorI=vetor[m].x;
+                            if(menorI>vetor[m].x)
+                                menorI=vetor[m].x;
+                            m++;
+                        }
                     }
 
-                    if ( img -> dados[0][vetor[pos].x-1][vetor[pos].y] == BRANCO)
+
+                    if(vetor[pos].x-1>=0)
                     {
-                        vetor[m].x=vetor[pos].x-1;
-                        vetor[m].y=vetor[pos].y;
-                        img -> dados[0][vetor[m].x][vetor[m].y] = PRETO;
-                        if(maiorI<vetor[m].x)
-                            maiorI=vetor[m].x;
-                        if(menorI>vetor[m].x)
-                            menorI=vetor[m].x;
-                        m++;
+                        if ( img -> dados[0][vetor[pos].x-1][vetor[pos].y] == BRANCO)
+                        {
+                            vetor[m].x=vetor[pos].x-1;
+                            vetor[m].y=vetor[pos].y;
+                            img -> dados[0][vetor[m].x][vetor[m].y] = PRETO;
+                            if(maiorI<vetor[m].x)
+                                maiorI=vetor[m].x;
+                            if(menorI>vetor[m].x)
+                                menorI=vetor[m].x;
+                            m++;
+                        }
                     }
+
                     pos++;
                 }
                 largura = maiorJ - menorJ; //descobre a largura do carro
                 altura= maiorI - menorI;   //descobre a altura do carro
-                tipo_veiculo = separa_veiculo (largura, altura);
+                tipo_veiculo = separa_veiculo (largura,altura);
                 if(tipo_veiculo != 999)
                     contagem[tipo_veiculo]++; //aumenta no contador
             }
@@ -296,8 +311,7 @@ int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULO
     }
     free(vetor); //desaloca o vetor struct das cordenada
 
-        salvaImagem3C(img,"teste_mediana.bmp");
-
+       // salvaImagem3C(img,"teste_mediana.bmp");
     for(i=0;i<4;i++)
         soma+=contagem[i];
 
