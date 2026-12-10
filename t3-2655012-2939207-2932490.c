@@ -183,18 +183,18 @@ int separa_veiculo (int largura, int altura)
     carro.largura = 98;     carro.altura = 50;      /*erro largura = +-12 ; erro altura = +- 15*/
     caminhao.largura = 240; caminhao.altura = 67;   /*erro largura = +- 40 ; erro altura = +- 23*/
     carreta.largura = 348;   caminhao.altura = 70;   /*erro largura = +- 50 ; erro altura = +- 30*/
-    
+
     int tipo_veiculo,area; /*0 = moto, 1 = veiculo medio, 2 = veigulo grande, 3 = veiculo gigante e 999 = não é veiculo*/
-    
+
     area=largura*altura;
 
-    if (((largura > moto.largura - 8 && largura < moto.largura + 8) && (altura > moto.altura - 15&& altura < moto.altura + 15)) && (area >= 50*20 && area< 90*40))
+    if (((largura > moto.largura - 40 && largura < moto.largura + 40) && (altura > moto.altura - 40 && altura < moto.altura + 40)) && (area >= 50*20 && area< 90*40))
         return 0;
-    else if (((largura > carro.largura - 12 && largura < carro.largura + 12) && (altura > carro.altura - 15 && altura < moto.altura + 15)) && (area>=90*40&&area<=197*59))
+    else if (((largura > carro.largura - 50 && largura < carro.largura + 50) && (altura > carro.altura - 50 && altura < moto.altura + 50)) && (area>=90*40&&area<=197*59))
         return 1;
-    else if (((largura > caminhao.largura - 40 && largura < caminhao.largura + 40) && (altura > caminhao.altura - 23 && altura < caminhao.altura + 23)) && (area >= 197*59 && area <= 350*70))
+    else if (((largura > caminhao.largura - 60 && largura < caminhao.largura + 60) && (altura > caminhao.altura - 60 && altura < caminhao.altura + 60)) && (area >= 197*59 && area <= 350*70))
         return 2;
-    else if (((largura > carreta.largura - 50 && largura < carreta.largura + 50) && (altura > carreta.altura - 30 && altura < carreta.altura + 30)) && (area>350*70))
+    else if (((largura > carreta.largura - 80 && largura < carreta.largura + 80) && (altura > carreta.altura - 80 && altura < carreta.altura + 80)) && (area>350*70))
         return 3;
 
 
@@ -288,7 +288,7 @@ int contaVeiculos (Imagem3C* img, Imagem3C* bg, int contagem [N_TIPOS_DE_VEICULO
                 }
                 largura = maiorJ - menorJ; //descobre a largura do carro
                 altura= maiorI - menorI;   //descobre a altura do carro
-                tipo_veiculo = separa_veiculo (largura);
+                tipo_veiculo = separa_veiculo (largura, altura);
                 if(tipo_veiculo != 999)
                     contagem[tipo_veiculo]++; //aumenta no contador
             }
